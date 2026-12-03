@@ -1,0 +1,1321 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>PreventaApp · Toma de Pedidos Mobile-First</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Tipografía Inter & Plus Jakarta Sans -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700&display=swap" rel="stylesheet" />
+  <!-- Iconos Lucide -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+          },
+          colors: {
+            primary: {
+              50: '#eff6ff',
+              100: '#dbeafe',
+              600: '#1d4ed8',
+              700: '#1e40af',
+              900: '#0f172a',
+            }
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Utilidades Mobile-First para sensación nativa */
+    body {
+      -webkit-tap-highlight-color: transparent;
+      overscroll-behavior-y: none;
+    }
+    /* Ocultar flechas nativas en inputs numéricos para controles táctiles limpios */
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+    input[type="number"] {
+      -moz-appearance: textfield;
+    }
+    /* Animación suave para bottom sheets y pantallas */
+    @keyframes slideUp {
+      from { transform: translateY(100%); opacity: 0.6; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .animate-sheet-up {
+      animation: slideUp 0.24s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .animate-screen {
+      animation: fadeIn 0.22s ease-out forwards;
+    }
+  </style>
+</head>
+<body class="bg-slate-200/80 text-slate-900 font-sans antialiased min-h-screen flex justify-center">
+
+  <!-- Contenedor Estilo App Móvil (100% fluido en móviles/tablets, max-w-[480px] centrado en desktop) -->
+  <div id="app-shell" class="w-full max-w-[480px] min-h-screen bg-slate-50 shadow-2xl shadow-slate-900/10 flex flex-col relative overflow-x-clip sm:border-x sm:border-slate-200">
+
+    <!-- Contenedor de Toast Táctil (Posicionamiento superior ergonómico dentro del shell) -->
+    <div id="toast-container" class="fixed top-3 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-24px)] max-w-[456px] flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- =====================================================================
+         PANTALLA 1: LOGIN MOBILE-FIRST
+    ====================================================================== -->
+    <main id="screen-login" class="flex-1 flex flex-col justify-between px-5 py-8 bg-white animate-screen">
+      <!-- Espacio superior balanceado -->
+      <div class="pt-6 sm:pt-10">
+        <!-- Marca Minimalista -->
+        <div class="flex flex-col items-center text-center mb-9">
+          <div class="w-14 h-14 rounded-2xl bg-slate-900 text-white flex items-center justify-center mb-4 shadow-md shadow-slate-900/15">
+            <i data-lucide="smartphone" class="w-7 h-7 stroke-[2]"></i>
+          </div>
+          <h1 class="font-display text-2xl font-bold tracking-tight text-slate-900">PreventaApp</h1>
+          <p class="text-sm text-slate-500 mt-1">Toma ágil de pedidos en ruta</p>
+        </div>
+
+        <!-- Formulario con Targets Táctiles >= 48px -->
+        <form id="login-form" class="space-y-4" novalidate>
+          <div>
+            <label for="login-user" class="block text-xs font-semibold uppercase tracking-wider text-slate-600 mb-1.5">
+              Usuario o Email
+            </label>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <i data-lucide="user" class="w-5 h-5"></i>
+              </span>
+              <input
+                type="email"
+                id="login-user"
+                value="vendedor@empresa.com"
+                placeholder="vendedor@empresa.com"
+                autocomplete="username"
+                required
+                class="w-full h-12 pl-11 pr-4 bg-slate-50 border border-slate-200 rounded-xl text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+              />
+            </div>
+          </div>
+
+          <div>
+            <div class="flex items-center justify-between mb-1.5">
+              <label for="login-pass" class="block text-xs font-semibold uppercase tracking-wider text-slate-600">
+                Contraseña
+              </label>
+              <span class="text-[11px] font-medium text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md">Demo lista</span>
+            </div>
+            <div class="relative">
+              <span class="absolute inset-y-0 left-0 pl-3.5 flex items-center text-slate-400 pointer-events-none">
+                <i data-lucide="lock" class="w-5 h-5"></i>
+              </span>
+              <input
+                type="password"
+                id="login-pass"
+                value="123456"
+                placeholder="••••••••"
+                autocomplete="current-password"
+                required
+                class="w-full h-12 pl-11 pr-12 bg-slate-50 border border-slate-200 rounded-xl text-base text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+              />
+              <button
+                type="button"
+                id="toggle-pass-btn"
+                aria-label="Mostrar u ocultar contraseña"
+                class="absolute inset-y-0 right-0 w-12 flex items-center justify-center text-slate-400 hover:text-slate-700 active:scale-95 transition"
+              >
+                <i data-lucide="eye" class="w-5 h-5"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Error Inline -->
+          <div id="login-error" class="hidden rounded-xl bg-rose-50 border border-rose-200 px-3.5 py-3 text-xs font-medium text-rose-700 flex items-center gap-2">
+            <i data-lucide="alert-circle" class="w-4 h-4 shrink-0"></i>
+            <span>Ingresá usuario y contraseña para continuar.</span>
+          </div>
+
+          <div class="pt-3">
+            <button
+              type="submit"
+              id="login-submit-btn"
+              class="w-full h-13 py-3.5 px-5 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white font-semibold text-base rounded-xl shadow-md shadow-slate-900/10 transition flex items-center justify-center gap-2.5 disabled:opacity-75 disabled:cursor-not-allowed"
+            >
+              <svg id="login-spinner" class="hidden animate-spin h-5 w-5 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+                <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+                <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+              </svg>
+              <span id="login-btn-text">Ingresar</span>
+              <i data-lucide="arrow-right" id="login-arrow-icon" class="w-5 h-5"></i>
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Footer Estado API -->
+      <div class="pt-6 border-t border-slate-100 flex items-center justify-between text-xs text-slate-400">
+        <span class="inline-flex items-center gap-1.5 font-medium text-slate-500">
+          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+          API Sincronizada
+        </span>
+        <span>v3.0 Mobile-First</span>
+      </div>
+    </main>
+
+    <!-- =====================================================================
+         HEADER FIJO COMPACTO CON STEPPER VISUAL (PANTALLAS 2 Y 3)
+    ====================================================================== -->
+    <header id="app-header" class="hidden sticky top-0 z-30 bg-white/95 backdrop-blur-md border-b border-slate-200/90 px-4 py-2.5">
+      <div class="flex items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2 min-w-0">
+          <div class="w-8 h-8 rounded-lg bg-slate-900 text-white flex items-center justify-center shrink-0">
+            <i data-lucide="clipboard-list" class="w-4 h-4"></i>
+          </div>
+          <div class="min-w-0">
+            <h2 class="font-display font-bold text-sm text-slate-900 leading-tight truncate">PreventaApp</h2>
+            <p id="header-user-label" class="text-[11px] text-slate-500 truncate">Vendedor</p>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="logout-btn"
+          aria-label="Cerrar sesión"
+          class="h-9 px-2.5 inline-flex items-center gap-1 text-xs font-medium text-slate-500 hover:text-slate-900 hover:bg-slate-100 active:bg-slate-200 rounded-lg transition shrink-0"
+        >
+          <i data-lucide="log-out" class="w-4 h-4"></i>
+          <span>Salir</span>
+        </button>
+      </div>
+
+      <!-- Stepper Visual Compacto de 2 Pasos -->
+      <div class="grid grid-cols-2 gap-2 pt-0.5">
+        <div id="stepper-pill-1" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition-colors">
+          <span class="w-4 h-4 rounded-full bg-white/20 text-[10px] font-bold flex items-center justify-center shrink-0">1</span>
+          <span class="text-xs font-semibold truncate">Armar Pedido</span>
+        </div>
+        <div id="stepper-pill-2" class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 transition-colors">
+          <span class="w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0">2</span>
+          <span class="text-xs font-medium truncate">Resumen y Envío</span>
+        </div>
+      </div>
+    </header>
+
+    <!-- =====================================================================
+         PANTALLA 2: TOMA DE PEDIDOS (MOBILE-FIRST & THUMB-FRIENDLY)
+    ====================================================================== -->
+    <section id="screen-order" class="hidden flex-1 px-3.5 pt-4 pb-28 space-y-4 animate-screen">
+
+      <!-- 1. SELECTOR DE CLIENTE CON BUSCADOR TÁCTIL -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xs">
+        <div class="flex items-center justify-between mb-2">
+          <label for="client-search-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="store" class="w-4 h-4 text-blue-600"></i>
+            Cliente
+          </label>
+          <span id="client-status-badge" class="text-[11px] font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md">
+            Seleccionar
+          </span>
+        </div>
+
+        <div class="relative" id="client-combobox-wrapper">
+          <div class="relative flex items-center">
+            <span class="absolute left-3.5 text-slate-400 pointer-events-none">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input
+              type="text"
+              id="client-search-input"
+              autocomplete="off"
+              placeholder="Buscar por nombre, código o zona..."
+              class="w-full h-12 pl-10 pr-11 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+            />
+            <button
+              type="button"
+              id="clear-client-btn"
+              aria-label="Limpiar cliente"
+              class="hidden absolute right-1 w-10 h-10 flex items-center justify-center text-slate-400 hover:text-slate-700 rounded-lg active:bg-slate-200/70 transition"
+            >
+              <i data-lucide="x" class="w-4 h-4"></i>
+            </button>
+          </div>
+
+          <!-- Lista Desplegable Táctil de Clientes -->
+          <div
+            id="client-dropdown"
+            class="hidden absolute left-0 right-0 mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-xl max-h-64 overflow-y-auto z-30 divide-y divide-slate-100"
+          ></div>
+        </div>
+
+        <!-- Ficha Compacta del Cliente Activo -->
+        <div id="selected-client-card" class="hidden mt-3 p-3 rounded-xl bg-blue-50/60 border border-blue-200/70 space-y-1.5">
+          <div class="flex items-start justify-between gap-2">
+            <div>
+              <h3 id="sel-client-name" class="font-semibold text-sm text-slate-900 leading-snug"></h3>
+              <p id="sel-client-address" class="text-xs text-slate-600 mt-0.5 flex items-center gap-1">
+                <i data-lucide="map-pin" class="w-3.5 h-3.5 text-slate-400 shrink-0"></i>
+                <span></span>
+              </p>
+            </div>
+            <span id="sel-client-code" class="text-[11px] font-mono font-semibold px-2 py-0.5 rounded-md bg-white border border-blue-200 text-blue-700 shrink-0"></span>
+          </div>
+          <div class="pt-1.5 border-t border-blue-200/50 flex items-center justify-between text-[11px] text-slate-600">
+            <span id="sel-client-payment" class="font-medium text-emerald-700 flex items-center gap-1">
+              <i data-lucide="credit-card" class="w-3.5 h-3.5"></i>
+              <span></span>
+            </span>
+            <span id="sel-client-zone" class="text-slate-500"></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 2. BUSCADOR INSTANTÁNEO DE PRODUCTOS + CANTIDAD RÁPIDA -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-3.5 shadow-xs space-y-3">
+        <div class="flex items-center justify-between">
+          <label for="product-search-input" class="text-xs font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+            <i data-lucide="package-plus" class="w-4 h-4 text-emerald-600"></i>
+            Agregar Artículos
+          </label>
+          <span class="text-[11px] text-slate-400">Toque para sumar</span>
+        </div>
+
+        <!-- Fila compacta mobile: Buscador + Stepper cantidad inicial -->
+        <div class="flex items-stretch gap-2">
+          <div class="relative flex-1 min-w-0" id="product-combobox-wrapper">
+            <span class="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 pointer-events-none">
+              <i data-lucide="search" class="w-4 h-4"></i>
+            </span>
+            <input
+              type="text"
+              id="product-search-input"
+              autocomplete="off"
+              placeholder="Producto o SKU..."
+              class="w-full h-12 pl-9 pr-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+            />
+            <!-- Dropdown Táctil de Productos -->
+            <div
+              id="product-dropdown"
+              class="hidden fixed sm:absolute left-3.5 right-3.5 sm:left-0 sm:right-auto sm:w-[420px] mt-1.5 bg-white border border-slate-200 rounded-2xl shadow-2xl max-h-72 overflow-y-auto z-30 divide-y divide-slate-100"
+            ></div>
+          </div>
+
+          <!-- Selector rápido de cantidad inicial (48px alto) -->
+          <div class="flex items-center bg-slate-100 border border-slate-200 rounded-xl px-1 shrink-0" title="Cantidad inicial al agregar">
+            <button
+              type="button"
+              id="quick-qty-dec"
+              aria-label="Restar cantidad inicial"
+              class="w-9 h-10 flex items-center justify-center text-slate-600 active:bg-white rounded-lg transition"
+            >
+              <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+            </button>
+            <input
+              type="number"
+              id="quick-qty-input"
+              value="1"
+              min="1"
+              max="999"
+              aria-label="Cantidad inicial"
+              class="w-9 text-center text-sm font-bold bg-transparent text-slate-900 focus:outline-none"
+            />
+            <button
+              type="button"
+              id="quick-qty-inc"
+              aria-label="Sumar cantidad inicial"
+              class="w-9 h-10 flex items-center justify-center text-slate-600 active:bg-white rounded-lg transition"
+            >
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- 3. DATATABLE OPTIMIZADO PARA MÓVIL -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-3.5 py-2.5 bg-slate-50/80 border-b border-slate-200/80 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Detalle del Pedido</span>
+          <span id="table-counter-pill" class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-200/80 text-slate-700">
+            0 ítems
+          </span>
+        </div>
+
+        <!-- Tabla Responsiva sin desbordamiento horizontal -->
+        <div id="order-table-wrapper" class="hidden">
+          <table class="w-full text-left border-collapse table-fixed">
+            <thead>
+              <tr class="border-b border-slate-200 text-[10px] font-bold uppercase tracking-wider text-slate-400 bg-slate-50/40">
+                <th class="py-2.5 pl-3.5 pr-1 w-[44%]">Producto / Unit.</th>
+                <th class="py-2.5 px-1 text-center w-[24%]">Cant.</th>
+                <th class="py-2.5 px-1 text-right w-[18%]">Subtotal</th>
+                <th class="py-2.5 pl-1 pr-2.5 text-right w-[14%]"></th>
+              </tr>
+            </thead>
+            <tbody id="order-items-tbody" class="divide-y divide-slate-100 text-xs">
+              <!-- Filas dinámicas -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Estado Vacío Táctil -->
+        <div id="empty-order-state" class="py-10 px-5 text-center">
+          <div class="w-12 h-12 rounded-2xl bg-slate-100 text-slate-400 flex items-center justify-center mx-auto mb-3">
+            <i data-lucide="shopping-bag" class="w-6 h-6"></i>
+          </div>
+          <p class="text-sm font-semibold text-slate-700">Tu pedido está vacío</p>
+          <p class="text-xs text-slate-400 mt-1 leading-relaxed">
+            Buscá artículos arriba y tocalos para sumarlos automáticamente al carrito.
+          </p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA INFERIOR FIJA PANTALLA 2 (THUMB-FRIENDLY STICKY FOOTER) -->
+    <div id="order-bottom-bar" class="hidden sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-4 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="flex items-center justify-between gap-3">
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5 text-[11px] font-medium text-slate-500">
+            <span id="sticky-items-count">0 ítems</span>
+            <span>·</span>
+            <span id="sticky-units-count">0 un.</span>
+          </div>
+          <div id="sticky-total-display" class="font-display text-xl font-bold tracking-tight text-slate-900 truncate">
+            $ 0,00
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="go-to-summary-btn"
+          disabled
+          class="h-12 px-5 bg-blue-600 hover:bg-blue-700 active:scale-[0.98] disabled:bg-slate-200 disabled:text-slate-400 disabled:shadow-none disabled:cursor-not-allowed text-white text-sm font-semibold rounded-xl shadow-md shadow-blue-600/20 transition inline-flex items-center justify-center gap-2 shrink-0"
+        >
+          <span>Continuar al Resumen</span>
+          <i data-lucide="arrow-right" class="w-4 h-4"></i>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         PANTALLA 3: RESUMEN Y ENVÍO A API
+    ====================================================================== -->
+    <section id="screen-summary" class="hidden flex-1 px-3.5 pt-4 pb-28 space-y-4 animate-screen">
+
+      <!-- Tarjeta Cliente Confirmado -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-blue-600 flex items-center gap-1.5">
+            <i data-lucide="store" class="w-3.5 h-3.5"></i>
+            Cliente Destinatario
+          </span>
+          <span id="summary-datetime" class="text-[11px] text-slate-400 font-medium"></span>
+        </div>
+        <div>
+          <h3 id="rev-client-name" class="font-display text-base font-bold text-slate-900"></h3>
+          <p id="rev-client-address" class="text-xs text-slate-600 mt-0.5"></p>
+          <p id="rev-client-meta" class="text-[11px] text-slate-500 mt-1"></p>
+        </div>
+      </div>
+
+      <!-- Listado Compacto de Ítems -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl shadow-xs overflow-hidden">
+        <div class="px-4 py-2.5 bg-slate-50 border-b border-slate-200/80 flex items-center justify-between">
+          <span class="text-xs font-bold uppercase tracking-wider text-slate-600">Artículos Solicitados</span>
+          <span id="rev-badge-units" class="text-[11px] font-semibold text-slate-600"></span>
+        </div>
+        <div id="summary-items-list" class="divide-y divide-slate-100">
+          <!-- Ítems compactos -->
+        </div>
+      </div>
+
+      <!-- Campo de Observaciones / Horario de Entrega -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs">
+        <label for="order-notes" class="block text-xs font-bold uppercase tracking-wider text-slate-600 mb-2">
+          Observaciones / Horario de entrega
+        </label>
+        <textarea
+          id="order-notes"
+          rows="2"
+          placeholder="Ej. Entregar de 8:00 a 12:00 hs por depósito..."
+          class="w-full p-3 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:ring-2 focus:ring-blue-600/20 focus:border-blue-600 transition"
+        ></textarea>
+      </div>
+
+      <!-- Desglose Económico Claro -->
+      <div class="bg-white border border-slate-200/90 rounded-2xl p-4 shadow-xs space-y-2.5">
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>Subtotal Neto</span>
+          <span id="rev-net-subtotal" class="font-medium text-slate-800">$ 0,00</span>
+        </div>
+        <div id="rev-discount-row" class="hidden flex items-center justify-between text-xs text-emerald-600">
+          <span>Descuentos aplicados</span>
+          <span id="rev-discount-total" class="font-medium">- $ 0,00</span>
+        </div>
+        <div class="flex items-center justify-between text-xs text-slate-500">
+          <span>IVA (21% incluido)</span>
+          <span id="rev-tax-amount" class="font-medium text-slate-700">$ 0,00</span>
+        </div>
+        <div class="pt-2.5 border-t border-slate-100 flex items-baseline justify-between">
+          <span class="text-sm font-bold text-slate-900">Total Final</span>
+          <span id="rev-final-total" class="font-display text-2xl font-bold text-emerald-600">$ 0,00</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- BARRA INFERIOR FIJA PANTALLA 3 (DOS ACCIONES TÁCTILES) -->
+    <div id="summary-bottom-bar" class="hidden sticky bottom-0 z-30 bg-white/95 backdrop-blur-md border-t border-slate-200 px-3.5 py-3 shadow-[0_-4px_20px_rgba(15,23,42,0.06)]">
+      <div class="grid grid-cols-5 gap-2.5">
+        <button
+          type="button"
+          id="back-to-order-btn"
+          class="col-span-2 h-12 px-3 bg-slate-100 hover:bg-slate-200 active:scale-[0.98] text-slate-700 text-xs sm:text-sm font-semibold rounded-xl transition inline-flex items-center justify-center gap-1.5"
+        >
+          <i data-lucide="arrow-left" class="w-4 h-4 shrink-0"></i>
+          <span>Volver y Editar</span>
+        </button>
+
+        <button
+          type="button"
+          id="send-order-api-btn"
+          class="col-span-3 h-12 px-4 bg-emerald-600 hover:bg-emerald-700 active:scale-[0.98] text-white text-xs sm:text-sm font-semibold rounded-xl shadow-md shadow-emerald-600/20 transition inline-flex items-center justify-center gap-2 disabled:opacity-75 disabled:cursor-not-allowed"
+        >
+          <svg id="send-spinner" class="hidden animate-spin h-4 w-4 text-white shrink-0" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <i data-lucide="send" id="send-icon" class="w-4 h-4 shrink-0"></i>
+          <span id="send-btn-text" class="truncate">Confirmar y Enviar Pedido</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         BOTTOM SHEET DE EDICIÓN DE ÍTEM (CANTIDAD, PRECIO, DESCUENTO Y NOTA)
+    ====================================================================== -->
+    <div id="edit-item-sheet" class="hidden fixed inset-0 z-40 flex items-end justify-center">
+      <!-- Backdrop -->
+      <div id="edit-sheet-backdrop" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs transition-opacity"></div>
+
+      <!-- Contenedor Bottom Sheet -->
+      <div class="relative w-full max-w-[480px] bg-white rounded-t-3xl p-5 pb-7 shadow-2xl space-y-4 animate-sheet-up z-10">
+        <!-- Indicador táctil de arrastre -->
+        <div class="w-10 h-1 bg-slate-200 rounded-full mx-auto -mt-1 mb-2"></div>
+
+        <div class="flex items-start justify-between gap-3">
+          <div>
+            <span id="sheet-product-sku" class="text-[11px] font-mono font-semibold text-blue-600 bg-blue-50 px-2 py-0.5 rounded-md"></span>
+            <h3 id="sheet-product-name" class="font-display text-base font-bold text-slate-900 mt-1 leading-snug"></h3>
+          </div>
+          <button type="button" id="close-edit-sheet-btn" class="w-9 h-9 flex items-center justify-center rounded-full bg-slate-100 text-slate-500 hover:text-slate-800">
+            <i data-lucide="x" class="w-4 h-4"></i>
+          </button>
+        </div>
+
+        <!-- Controles Táctiles -->
+        <div class="grid grid-cols-3 gap-2.5">
+          <div>
+            <label for="sheet-qty-input" class="block text-[11px] font-semibold text-slate-500 mb-1">Cantidad</label>
+            <input
+              type="number"
+              id="sheet-qty-input"
+              min="1"
+              max="9999"
+              class="w-full h-11 px-3 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 text-center focus:bg-white focus:outline-none focus:border-blue-600"
+            />
+          </div>
+          <div>
+            <label for="sheet-price-input" class="block text-[11px] font-semibold text-slate-500 mb-1">Precio Unit. ($)</label>
+            <input
+              type="number"
+              id="sheet-price-input"
+              min="0"
+              step="0.01"
+              class="w-full h-11 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-slate-900 text-right focus:bg-white focus:outline-none focus:border-blue-600"
+            />
+          </div>
+          <div>
+            <label for="sheet-discount-input" class="block text-[11px] font-semibold text-slate-500 mb-1">Dto. (%)</label>
+            <input
+              type="number"
+              id="sheet-discount-input"
+              min="0"
+              max="100"
+              step="1"
+              value="0"
+              class="w-full h-11 px-2.5 bg-slate-50 border border-slate-200 rounded-xl text-sm font-bold text-emerald-700 text-center focus:bg-white focus:outline-none focus:border-blue-600"
+            />
+          </div>
+        </div>
+
+        <div>
+          <label for="sheet-note-input" class="block text-[11px] font-semibold text-slate-500 mb-1">Nota del artículo (opcional)</label>
+          <input
+            type="text"
+            id="sheet-note-input"
+            placeholder="Ej. Bonificación promocional o lote específico..."
+            class="w-full h-11 px-3.5 bg-slate-50 border border-slate-200 rounded-xl text-sm text-slate-900 placeholder-slate-400 focus:bg-white focus:outline-none focus:border-blue-600"
+          />
+        </div>
+
+        <!-- Preview Subtotal -->
+        <div class="p-3.5 rounded-xl bg-slate-50 border border-slate-200/80 flex items-center justify-between">
+          <span class="text-xs font-medium text-slate-500">Subtotal de línea</span>
+          <span id="sheet-line-subtotal" class="font-display text-lg font-bold text-slate-900">$ 0,00</span>
+        </div>
+
+        <button
+          type="button"
+          id="save-edit-sheet-btn"
+          class="w-full h-12 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold rounded-xl shadow-sm transition"
+        >
+          Aplicar Cambios
+        </button>
+      </div>
+    </div>
+
+    <!-- =====================================================================
+         MODAL DE CONFIRMACIÓN EXITOSA TRAS ENVÍO A API
+    ====================================================================== -->
+    <div id="success-modal" class="hidden fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div class="fixed inset-0 bg-slate-900/60 backdrop-blur-xs"></div>
+      <div class="relative w-full max-w-[420px] bg-white rounded-3xl p-6 text-center shadow-2xl space-y-5 animate-screen z-10">
+        <div class="w-16 h-16 rounded-full bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+          <i data-lucide="check" class="w-8 h-8 stroke-[2.5]"></i>
+        </div>
+
+        <div>
+          <span id="generated-order-id" class="inline-block text-xs font-mono font-bold px-3 py-1 rounded-full bg-slate-100 text-slate-800 mb-2">
+            #PED-2026-0842
+          </span>
+          <h3 class="font-display text-xl font-bold text-slate-900">¡Pedido Registrado!</h3>
+          <p class="text-xs text-slate-500 mt-1.5 leading-relaxed">
+            La orden fue recibida por la API central y enviada al depósito para su preparación.
+          </p>
+        </div>
+
+        <div class="p-3.5 rounded-2xl bg-slate-50 border border-slate-200/80 text-xs text-slate-600 space-y-1.5 text-left">
+          <div class="flex justify-between">
+            <span class="text-slate-400">Cliente:</span>
+            <strong id="success-client-name" class="text-slate-900 text-right"></strong>
+          </div>
+          <div class="flex justify-between">
+            <span class="text-slate-400">Total Confirmado:</span>
+            <strong id="success-order-total" class="text-emerald-600 font-bold"></strong>
+          </div>
+        </div>
+
+        <button
+          type="button"
+          id="new-order-btn"
+          class="w-full h-12 bg-slate-900 hover:bg-slate-800 active:scale-[0.99] text-white text-sm font-semibold rounded-xl shadow-md transition inline-flex items-center justify-center gap-2"
+        >
+          <i data-lucide="plus-circle" class="w-4 h-4"></i>
+          <span>Cargar Nuevo Pedido</span>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- =====================================================================
+       JAVASCRIPT VANILLA (ESTADO, BÚSQUEDA INSTANTÁNEA, UNDO Y SIMULACIÓN API)
+  ====================================================================== -->
+  <script>
+    // 1. DATOS MOCKEADOS DE DISTRIBUIDORA / COMERCIOS
+    const MOCK_CLIENTS = [
+      { id: 1, code: 'CLI-014', name: 'Supermercado El Sol', address: 'Av. San Martín 1450', zone: 'Centro', payment: 'Cta. Cte. 30 días' },
+      { id: 2, code: 'CLI-028', name: 'Autoservicio Don Pedro', address: 'Bv. Rondeau 890', zone: 'Zona Norte', payment: 'Contado Efectivo' },
+      { id: 3, code: 'CLI-035', name: 'Almacén La Esquina', address: 'Mitre 312', zone: 'Zona Sur', payment: 'Cta. Cte. 15 días' },
+      { id: 4, code: 'CLI-042', name: 'Mayorista del Litoral SRL', address: 'Ruta 9 Km 312', zone: 'Parque Ind.', payment: 'Cheque 30/60 días' },
+      { id: 5, code: 'CLI-051', name: 'Minimercado Los Amigos', address: 'Av. Pellegrini 2340', zone: 'Macrocentro', payment: 'Transferencia' },
+      { id: 6, code: 'CLI-063', name: 'Despensa Santa Rita', address: 'Sarmiento 745', zone: 'Echesortu', payment: 'Contado Efectivo' },
+      { id: 7, code: 'CLI-077', name: 'Kiosco 24Hs Full', address: 'Córdoba 1120', zone: 'Microcentro', payment: 'Cta. Cte. 7 días' },
+      { id: 8, code: 'CLI-084', name: 'Mercado Fresco y Natural', address: 'Av. Alberdi 510', zone: 'Zona Norte', payment: 'Cta. Cte. 15 días' },
+      { id: 9, code: 'CLI-092', name: 'Provisiones El Trébol', address: 'Ov. Lagos 3890', zone: 'Zona Sur', payment: 'Cta. Cte. 30 días' }
+    ];
+
+    const MOCK_PRODUCTS = [
+      { id: 101, sku: 'SKU-101', name: 'Aceite Girasol 1.5L (Caja x6)', price: 14850.00, stock: '48 cajas' },
+      { id: 102, sku: 'SKU-102', name: 'Yerba Mate Tradicional 1Kg (x10)', price: 32500.00, stock: '32 packs' },
+      { id: 103, sku: 'SKU-103', name: 'Harina Trigo 000 1Kg (Bulto x10)', price: 8900.00, stock: '65 bultos' },
+      { id: 104, sku: 'SKU-104', name: 'Arroz Largo Fino 1Kg (Pack x10)', price: 16400.00, stock: '40 packs' },
+      { id: 105, sku: 'SKU-105', name: 'Fideos Tallarín 500g (Caja x20)', price: 19200.00, stock: '27 cajas' },
+      { id: 106, sku: 'SKU-106', name: 'Puré de Tomate 520g (Pack x12)', price: 10500.00, stock: '54 packs' },
+      { id: 107, sku: 'SKU-107', name: 'Azúcar Común Tipo A 1Kg (x10)', price: 11200.00, stock: '80 bultos' },
+      { id: 108, sku: 'SKU-108', name: 'Gaseosa Cola 2.25L (Pack x6)', price: 15600.00, stock: '36 packs' },
+      { id: 109, sku: 'SKU-109', name: 'Agua Mineral 2L (Pack x6)', price: 7800.00, stock: '90 packs' },
+      { id: 110, sku: 'SKU-110', name: 'Galletitas Surtidas 400g (x12)', price: 17900.00, stock: '22 cajas' },
+      { id: 111, sku: 'SKU-111', name: 'Café Torrado Molido 500g (x6)', price: 28400.00, stock: '19 packs' },
+      { id: 112, sku: 'SKU-112', name: 'Leche Larga Vida 1L (Caja x12)', price: 16800.00, stock: '44 cajas' }
+    ];
+
+    // 2. ESTADO DE LA APLICACIÓN
+    const state = {
+      currentUser: null,
+      selectedClient: null,
+      cart: [], // { productId, sku, name, price, qty, discount, note }
+      editingProductId: null,
+      lastDeletedItem: null
+    };
+
+    const moneyFmt = new Intl.NumberFormat('es-AR', {
+      style: 'currency',
+      currency: 'ARS',
+      minimumFractionDigits: 2
+    });
+    const formatMoney = (val) => moneyFmt.format(val);
+
+    // 3. SISTEMA DE TOAST CON SOPORTE PARA ACCIÓN "DESHACER"
+    function showToast(message, type = 'info', undoCallback = null) {
+      const container = document.getElementById('toast-container');
+      // Limitar toasts visibles en móvil para no tapar la pantalla
+      while (container.children.length >= 2) {
+        container.firstChild.remove();
+      }
+
+      const toast = document.createElement('div');
+      const styles = {
+        success: 'bg-slate-900 text-white border-slate-800',
+        error: 'bg-rose-600 text-white border-rose-700',
+        info: 'bg-slate-800 text-white border-slate-700'
+      };
+
+      toast.className = `pointer-events-auto flex items-center justify-between gap-3 px-3.5 py-2.5 rounded-xl border shadow-lg text-xs font-medium transition-all duration-200 ${styles[type] || styles.info}`;
+      toast.innerHTML = `
+        <span class="leading-snug">${message}</span>
+        ${undoCallback ? `<button type="button" class="undo-btn px-2.5 py-1 rounded-lg bg-white/15 hover:bg-white/25 text-white font-semibold shrink-0">Deshacer</button>` : ''}
+      `;
+
+      if (undoCallback) {
+        toast.querySelector('.undo-btn').addEventListener('click', () => {
+          undoCallback();
+          toast.remove();
+        });
+      }
+
+      container.appendChild(toast);
+      setTimeout(() => {
+        if (toast.parentNode) {
+          toast.classList.add('opacity-0', '-translate-y-1');
+          setTimeout(() => toast.remove(), 200);
+        }
+      }, undoCallback ? 4000 : 2400);
+    }
+
+    // 4. NAVEGACIÓN ENTRE PASOS
+    function switchScreen(screen) {
+      const loginEl = document.getElementById('screen-login');
+      const orderEl = document.getElementById('screen-order');
+      const summaryEl = document.getElementById('screen-summary');
+      const headerEl = document.getElementById('app-header');
+      const orderBar = document.getElementById('order-bottom-bar');
+      const summaryBar = document.getElementById('summary-bottom-bar');
+
+      loginEl.classList.add('hidden');
+      orderEl.classList.add('hidden');
+      summaryEl.classList.add('hidden');
+      orderBar.classList.add('hidden');
+      summaryBar.classList.add('hidden');
+
+      const pill1 = document.getElementById('stepper-pill-1');
+      const pill2 = document.getElementById('stepper-pill-2');
+
+      if (screen === 'login') {
+        headerEl.classList.add('hidden');
+        loginEl.classList.remove('hidden');
+      } else if (screen === 'order') {
+        headerEl.classList.remove('hidden');
+        orderEl.classList.remove('hidden');
+        orderBar.classList.remove('hidden');
+
+        pill1.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition-colors';
+        pill1.querySelector('span').className = 'w-4 h-4 rounded-full bg-white/20 text-[10px] font-bold flex items-center justify-center shrink-0';
+        pill2.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-100 text-slate-500 transition-colors';
+        pill2.querySelector('span').className = 'w-4 h-4 rounded-full bg-slate-200 text-slate-600 text-[10px] font-bold flex items-center justify-center shrink-0';
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      } else if (screen === 'summary') {
+        headerEl.classList.remove('hidden');
+        summaryEl.classList.remove('hidden');
+        summaryBar.classList.remove('hidden');
+
+        pill1.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 transition-colors';
+        pill1.querySelector('span').className = 'w-4 h-4 rounded-full bg-emerald-600 text-white text-[10px] font-bold flex items-center justify-center shrink-0';
+        pill2.className = 'flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-slate-900 text-white transition-colors';
+        pill2.querySelector('span').className = 'w-4 h-4 rounded-full bg-white/20 text-[10px] font-bold flex items-center justify-center shrink-0';
+        renderSummaryScreen();
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      }
+    }
+
+    // =====================================================================
+    // PANTALLA 1: LOGIN
+    // =====================================================================
+    const passInput = document.getElementById('login-pass');
+    const togglePassBtn = document.getElementById('toggle-pass-btn');
+
+    togglePassBtn.addEventListener('click', () => {
+      const hidden = passInput.type === 'password';
+      passInput.type = hidden ? 'text' : 'password';
+      togglePassBtn.innerHTML = `<i data-lucide="${hidden ? 'eye-off' : 'eye'}" class="w-5 h-5"></i>`;
+      lucide.createIcons({ root: togglePassBtn });
+    });
+
+    document.getElementById('login-form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      const user = document.getElementById('login-user').value.trim();
+      const pass = passInput.value.trim();
+      const errEl = document.getElementById('login-error');
+
+      if (!user || !pass) {
+        errEl.classList.remove('hidden');
+        return;
+      }
+      errEl.classList.add('hidden');
+
+      const btn = document.getElementById('login-submit-btn');
+      const btnText = document.getElementById('login-btn-text');
+      const spinner = document.getElementById('login-spinner');
+      const arrow = document.getElementById('login-arrow-icon');
+
+      btn.disabled = true;
+      spinner.classList.remove('hidden');
+      arrow.classList.add('hidden');
+      btnText.textContent = 'Validando credenciales...';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        spinner.classList.add('hidden');
+        arrow.classList.remove('hidden');
+        btnText.textContent = 'Ingresar';
+
+        const name = user.includes('@')
+          ? user.split('@')[0].replace(/[._]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())
+          : user;
+
+        state.currentUser = name;
+        document.getElementById('header-user-label').textContent = `Ruta · ${name}`;
+        switchScreen('order');
+        showToast(`Hola ${name}, listo para tomar pedidos`, 'success');
+      }, 1200);
+    });
+
+    document.getElementById('logout-btn').addEventListener('click', () => {
+      state.currentUser = null;
+      switchScreen('login');
+    });
+
+    // =====================================================================
+    // PANTALLA 2: SELECTOR DE CLIENTES & PRODUCTOS
+    // =====================================================================
+    const clientInput = document.getElementById('client-search-input');
+    const clientDropdown = document.getElementById('client-dropdown');
+    const clearClientBtn = document.getElementById('clear-client-btn');
+
+    function renderClientDropdown(filter = '') {
+      const q = filter.toLowerCase().trim();
+      const matches = MOCK_CLIENTS.filter(c =>
+        c.name.toLowerCase().includes(q) ||
+        c.code.toLowerCase().includes(q) ||
+        c.zone.toLowerCase().includes(q) ||
+        c.address.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        clientDropdown.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">Sin resultados para "${filter}"</div>`;
+      } else {
+        clientDropdown.innerHTML = matches.map(c => `
+          <button type="button" data-client-id="${c.id}" class="w-full text-left px-4 py-3.5 hover:bg-slate-50 active:bg-slate-100 transition flex items-center justify-between gap-2">
+            <div class="min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="font-semibold text-sm text-slate-900 truncate">${c.name}</span>
+                <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${c.code}</span>
+              </div>
+              <p class="text-xs text-slate-500 truncate mt-0.5">${c.address} · ${c.zone}</p>
+            </div>
+            <i data-lucide="chevron-right" class="w-4 h-4 text-slate-300 shrink-0"></i>
+          </button>
+        `).join('');
+        lucide.createIcons({ root: clientDropdown });
+      }
+      clientDropdown.classList.remove('hidden');
+    }
+
+    function selectClient(client) {
+      state.selectedClient = client;
+      clientInput.value = client.name;
+      clientDropdown.classList.add('hidden');
+      clearClientBtn.classList.remove('hidden');
+
+      const badge = document.getElementById('client-status-badge');
+      badge.textContent = 'Activo';
+      badge.className = 'text-[11px] font-semibold text-emerald-700 bg-emerald-50 px-2 py-0.5 rounded-md';
+
+      document.getElementById('sel-client-name').textContent = client.name;
+      document.getElementById('sel-client-code').textContent = client.code;
+      document.querySelector('#sel-client-address span').textContent = client.address;
+      document.querySelector('#sel-client-payment span').textContent = client.payment;
+      document.getElementById('sel-client-zone').textContent = client.zone;
+      document.getElementById('selected-client-card').classList.remove('hidden');
+
+      updateBottomBarState();
+    }
+
+    function clearClient() {
+      state.selectedClient = null;
+      clientInput.value = '';
+      clearClientBtn.classList.add('hidden');
+      document.getElementById('selected-client-card').classList.add('hidden');
+
+      const badge = document.getElementById('client-status-badge');
+      badge.textContent = 'Seleccionar';
+      badge.className = 'text-[11px] font-medium text-amber-600 bg-amber-50 px-2 py-0.5 rounded-md';
+
+      updateBottomBarState();
+    }
+
+    clientInput.addEventListener('focus', () => renderClientDropdown(state.selectedClient ? '' : clientInput.value));
+    clientInput.addEventListener('input', (e) => {
+      if (state.selectedClient) {
+        state.selectedClient = null;
+        document.getElementById('selected-client-card').classList.add('hidden');
+        updateBottomBarState();
+      }
+      clearClientBtn.classList.toggle('hidden', !e.target.value);
+      renderClientDropdown(e.target.value);
+    });
+
+    clientDropdown.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-client-id]');
+      if (!btn) return;
+      const found = MOCK_CLIENTS.find(c => c.id === Number(btn.dataset.clientId));
+      if (found) selectClient(found);
+    });
+
+    clearClientBtn.addEventListener('click', () => {
+      clearClient();
+      clientInput.focus();
+    });
+
+    // Buscador de Productos + Stepper cantidad inicial
+    const productInput = document.getElementById('product-search-input');
+    const productDropdown = document.getElementById('product-dropdown');
+    const quickQtyInput = document.getElementById('quick-qty-input');
+
+    document.getElementById('quick-qty-dec').addEventListener('click', () => {
+      const curr = parseInt(quickQtyInput.value, 10) || 1;
+      if (curr > 1) quickQtyInput.value = curr - 1;
+    });
+    document.getElementById('quick-qty-inc').addEventListener('click', () => {
+      const curr = parseInt(quickQtyInput.value, 10) || 1;
+      quickQtyInput.value = curr + 1;
+    });
+
+    function renderProductDropdown(filter = '') {
+      const q = filter.toLowerCase().trim();
+      const matches = MOCK_PRODUCTS.filter(p =>
+        p.name.toLowerCase().includes(q) || p.sku.toLowerCase().includes(q)
+      );
+
+      if (!matches.length) {
+        productDropdown.innerHTML = `<div class="p-4 text-center text-xs text-slate-500">No se encontraron productos</div>`;
+      } else {
+        productDropdown.innerHTML = matches.map(p => {
+          const inCart = state.cart.find(i => i.productId === p.id);
+          return `
+            <button type="button" data-product-id="${p.id}" class="w-full text-left px-4 py-3 hover:bg-slate-50 active:bg-slate-100 transition flex items-center justify-between gap-3">
+              <div class="min-w-0">
+                <div class="flex items-center gap-1.5">
+                  <span class="text-[10px] font-mono px-1.5 py-0.5 rounded bg-slate-100 text-slate-600 shrink-0">${p.sku}</span>
+                  <span class="text-[10px] text-slate-400 truncate">Disp: ${p.stock}</span>
+                </div>
+                <p class="font-medium text-xs sm:text-sm text-slate-900 truncate mt-0.5">${p.name}</p>
+                ${inCart ? `<span class="text-[11px] font-semibold text-emerald-600">En pedido: ${inCart.qty} un.</span>` : ''}
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <span class="text-xs sm:text-sm font-bold text-slate-900">${formatMoney(p.price)}</span>
+                <span class="w-8 h-8 rounded-xl bg-slate-900 text-white flex items-center justify-center">
+                  <i data-lucide="plus" class="w-4 h-4"></i>
+                </span>
+              </div>
+            </button>
+          `;
+        }).join('');
+        lucide.createIcons({ root: productDropdown });
+      }
+      productDropdown.classList.remove('hidden');
+    }
+
+    function addProductToCart(product, qtyToAdd) {
+      const qty = Math.max(1, parseInt(qtyToAdd, 10) || 1);
+      const existing = state.cart.find(i => i.productId === product.id);
+
+      if (existing) {
+        existing.qty += qty;
+        showToast(`+${qty} un. · ${product.name}`, 'info');
+      } else {
+        state.cart.push({
+          productId: product.id,
+          sku: product.sku,
+          name: product.name,
+          price: product.price,
+          qty,
+          discount: 0,
+          note: ''
+        });
+        showToast(`Agregado: ${product.name}`, 'success');
+      }
+
+      productInput.value = '';
+      quickQtyInput.value = '1';
+      productDropdown.classList.add('hidden');
+      renderOrderTable();
+    }
+
+    productInput.addEventListener('focus', () => renderProductDropdown(productInput.value));
+    productInput.addEventListener('input', (e) => renderProductDropdown(e.target.value));
+
+    productDropdown.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-product-id]');
+      if (!btn) return;
+      const prod = MOCK_PRODUCTS.find(p => p.id === Number(btn.dataset.productId));
+      if (prod) addProductToCart(prod, quickQtyInput.value);
+    });
+
+    // Cerrar dropdowns al tocar fuera
+    document.addEventListener('click', (e) => {
+      if (!document.getElementById('client-combobox-wrapper').contains(e.target)) {
+        clientDropdown.classList.add('hidden');
+      }
+      if (!document.getElementById('product-combobox-wrapper').contains(e.target)) {
+        productDropdown.classList.add('hidden');
+      }
+    });
+
+    // =====================================================================
+    // DATATABLE MOBILE-FIRST Y CÁLCULO DE TOTALES
+    // =====================================================================
+    function getLineSubtotal(item) {
+      const gross = item.price * item.qty;
+      const discFactor = 1 - ((item.discount || 0) / 100);
+      return gross * discFactor;
+    }
+
+    function calculateOrderTotals() {
+      let total = 0;
+      let discountAmount = 0;
+      let units = 0;
+
+      state.cart.forEach(item => {
+        const gross = item.price * item.qty;
+        const net = getLineSubtotal(item);
+        total += net;
+        discountAmount += (gross - net);
+        units += item.qty;
+      });
+
+      return { total, discountAmount, units, count: state.cart.length };
+    }
+
+    function updateBottomBarState() {
+      const { total, units, count } = calculateOrderTotals();
+      document.getElementById('sticky-items-count').textContent = `${count} ${count === 1 ? 'ítem' : 'ítems'}`;
+      document.getElementById('sticky-units-count').textContent = `${units} un.`;
+      document.getElementById('sticky-total-display').textContent = formatMoney(total);
+      document.getElementById('table-counter-pill').textContent = `${count} ${count === 1 ? 'ítem' : 'ítems'}`;
+
+      const nextBtn = document.getElementById('go-to-summary-btn');
+      nextBtn.disabled = !(state.selectedClient && state.cart.length > 0);
+    }
+
+    function renderOrderTable() {
+      const tbody = document.getElementById('order-items-tbody');
+      const tableWrapper = document.getElementById('order-table-wrapper');
+      const emptyState = document.getElementById('empty-order-state');
+
+      updateBottomBarState();
+
+      if (state.cart.length === 0) {
+        tableWrapper.classList.add('hidden');
+        emptyState.classList.remove('hidden');
+        tbody.innerHTML = '';
+        return;
+      }
+
+      emptyState.classList.add('hidden');
+      tableWrapper.classList.remove('hidden');
+
+      tbody.innerHTML = state.cart.map(item => {
+        const lineTotal = getLineSubtotal(item);
+        return `
+          <tr class="hover:bg-slate-50/70 transition">
+            <!-- Producto + Precio Unitario debajo para ahorrar ancho horizontal -->
+            <td class="py-3 pl-3.5 pr-1 align-middle">
+              <p class="font-semibold text-slate-900 leading-tight line-clamp-2">${item.name}</p>
+              <div class="flex flex-wrap items-center gap-1.5 mt-0.5 text-[11px] text-slate-500">
+                <span>${formatMoney(item.price)} c/u</span>
+                ${item.discount > 0 ? `<span class="text-emerald-600 font-semibold bg-emerald-50 px-1 rounded">-${item.discount}%</span>` : ''}
+              </div>
+              ${item.note ? `<p class="text-[10px] text-blue-600 truncate mt-0.5">Nota: ${item.note}</p>` : ''}
+            </td>
+
+            <!-- Controles táctiles - / + -->
+            <td class="py-3 px-1 align-middle">
+              <div class="flex items-center justify-center bg-slate-100 rounded-xl p-0.5 border border-slate-200/70 w-fit mx-auto">
+                <button
+                  type="button"
+                  data-action="dec"
+                  data-id="${item.productId}"
+                  aria-label="Restar unidad"
+                  class="w-7 h-8 flex items-center justify-center rounded-lg text-slate-600 active:bg-white transition"
+                >
+                  <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                </button>
+                <span class="w-7 text-center text-xs font-bold text-slate-900 select-none">${item.qty}</span>
+                <button
+                  type="button"
+                  data-action="inc"
+                  data-id="${item.productId}"
+                  aria-label="Sumar unidad"
+                  class="w-7 h-8 flex items-center justify-center rounded-lg text-slate-600 active:bg-white transition"
+                >
+                  <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+
+            <!-- Subtotal -->
+            <td class="py-3 px-1 text-right align-middle font-bold text-slate-900 whitespace-nowrap">
+              ${formatMoney(lineTotal)}
+            </td>
+
+            <!-- Acciones Táctiles (Editar Bottom-Sheet y Eliminar con Undo) -->
+            <td class="py-3 pl-1 pr-2.5 text-right align-middle">
+              <div class="flex flex-col sm:flex-row items-end sm:items-center justify-end gap-1">
+                <button
+                  type="button"
+                  data-action="edit"
+                  data-id="${item.productId}"
+                  aria-label="Editar artículo"
+                  class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-500 hover:text-blue-600 hover:bg-blue-50 active:bg-blue-100 transition"
+                >
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                </button>
+                <button
+                  type="button"
+                  data-action="delete"
+                  data-id="${item.productId}"
+                  aria-label="Eliminar artículo"
+                  class="w-8 h-8 flex items-center justify-center rounded-lg text-slate-400 hover:text-rose-600 hover:bg-rose-50 active:bg-rose-100 transition"
+                >
+                  <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                </button>
+              </div>
+            </td>
+          </tr>
+        `;
+      }).join('');
+
+      lucide.createIcons({ root: tbody });
+    }
+
+    document.getElementById('order-items-tbody').addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-action]');
+      if (!btn) return;
+
+      const action = btn.dataset.action;
+      const productId = Number(btn.dataset.id);
+      const idx = state.cart.findIndex(i => i.productId === productId);
+      if (idx === -1) return;
+
+      const item = state.cart[idx];
+
+      if (action === 'inc') {
+        item.qty += 1;
+        renderOrderTable();
+      } else if (action === 'dec') {
+        if (item.qty > 1) {
+          item.qty -= 1;
+          renderOrderTable();
+        } else {
+          removeItemWithUndo(idx);
+        }
+      } else if (action === 'delete') {
+        removeItemWithUndo(idx);
+      } else if (action === 'edit') {
+        openEditSheet(item);
+      }
+    });
+
+    function removeItemWithUndo(index) {
+      const removed = { ...state.cart[index] };
+      state.cart.splice(index, 1);
+      renderOrderTable();
+
+      showToast(`Eliminado: ${removed.name}`, 'info', () => {
+        state.cart.splice(index, 0, removed);
+        renderOrderTable();
+      });
+    }
+
+    // =====================================================================
+    // BOTTOM SHEET DE EDICIÓN DE ÍTEM
+    // =====================================================================
+    const editSheet = document.getElementById('edit-item-sheet');
+    const sheetQty = document.getElementById('sheet-qty-input');
+    const sheetPrice = document.getElementById('sheet-price-input');
+    const sheetDiscount = document.getElementById('sheet-discount-input');
+    const sheetNote = document.getElementById('sheet-note-input');
+    const sheetSubtotal = document.getElementById('sheet-line-subtotal');
+
+    function updateSheetPreview() {
+      const q = Math.max(1, parseInt(sheetQty.value, 10) || 1);
+      const p = Math.max(0, parseFloat(sheetPrice.value) || 0);
+      const d = Math.min(100, Math.max(0, parseFloat(sheetDiscount.value) || 0));
+      sheetSubtotal.textContent = formatMoney(q * p * (1 - d / 100));
+    }
+
+    function openEditSheet(item) {
+      state.editingProductId = item.productId;
+      document.getElementById('sheet-product-sku').textContent = item.sku;
+      document.getElementById('sheet-product-name').textContent = item.name;
+      sheetQty.value = item.qty;
+      sheetPrice.value = item.price.toFixed(2);
+      sheetDiscount.value = item.discount || 0;
+      sheetNote.value = item.note || '';
+      updateSheetPreview();
+      editSheet.classList.remove('hidden');
+    }
+
+    function closeEditSheet() {
+      state.editingProductId = null;
+      editSheet.classList.add('hidden');
+    }
+
+    [sheetQty, sheetPrice, sheetDiscount].forEach(inp => inp.addEventListener('input', updateSheetPreview));
+    document.getElementById('close-edit-sheet-btn').addEventListener('click', closeEditSheet);
+    document.getElementById('edit-sheet-backdrop').addEventListener('click', closeEditSheet);
+
+    document.getElementById('save-edit-sheet-btn').addEventListener('click', () => {
+      if (state.editingProductId === null) return;
+      const item = state.cart.find(i => i.productId === state.editingProductId);
+      if (item) {
+        item.qty = Math.max(1, parseInt(sheetQty.value, 10) || 1);
+        item.price = Math.max(0, parseFloat(sheetPrice.value) || 0);
+        item.discount = Math.min(100, Math.max(0, parseFloat(sheetDiscount.value) || 0));
+        item.note = sheetNote.value.trim();
+        renderOrderTable();
+        showToast('Artículo actualizado', 'success');
+      }
+      closeEditSheet();
+    });
+
+    // =====================================================================
+    // PANTALLA 3: RESUMEN Y ENVÍO A API
+    // =====================================================================
+    document.getElementById('go-to-summary-btn').addEventListener('click', () => {
+      if (!state.selectedClient || state.cart.length === 0) return;
+      switchScreen('summary');
+    });
+
+    function renderSummaryScreen() {
+      const now = new Date();
+      document.getElementById('summary-datetime').textContent =
+        `${now.toLocaleDateString('es-AR')} · ${now.toLocaleTimeString('es-AR', { hour: '2-digit', minute: '2-digit' })}`;
+
+      document.getElementById('rev-client-name').textContent = `${state.selectedClient.name} (${state.selectedClient.code})`;
+      document.getElementById('rev-client-address').textContent = `${state.selectedClient.address} · ${state.selectedClient.zone}`;
+      document.getElementById('rev-client-meta').textContent = `Condición: ${state.selectedClient.payment}`;
+
+      const { total, discountAmount, units } = calculateOrderTotals();
+      document.getElementById('rev-badge-units').textContent = `${units} unidades`;
+
+      const listEl = document.getElementById('summary-items-list');
+      listEl.innerHTML = state.cart.map(item => `
+        <div class="px-4 py-3 flex items-center justify-between gap-3">
+          <div class="min-w-0">
+            <p class="text-xs font-semibold text-slate-900 leading-snug">${item.name}</p>
+            <p class="text-[11px] text-slate-500 mt-0.5">
+              ${item.qty} × ${formatMoney(item.price)}
+              ${item.discount > 0 ? `<span class="text-emerald-600 font-medium">(-${item.discount}%)</span>` : ''}
+            </p>
+            ${item.note ? `<p class="text-[10px] text-blue-600 mt-0.5">${item.note}</p>` : ''}
+          </div>
+          <span class="text-xs font-bold text-slate-900 shrink-0">${formatMoney(getLineSubtotal(item))}</span>
+        </div>
+      `).join('');
+
+      const netBeforeTax = total / 1.21;
+      const vatAmount = total - netBeforeTax;
+
+      document.getElementById('rev-net-subtotal').textContent = formatMoney(netBeforeTax);
+      document.getElementById('rev-tax-amount').textContent = formatMoney(vatAmount);
+      document.getElementById('rev-final-total').textContent = formatMoney(total);
+
+      const discRow = document.getElementById('rev-discount-row');
+      if (discountAmount > 0) {
+        discRow.classList.remove('hidden');
+        document.getElementById('rev-discount-total').textContent = `- ${formatMoney(discountAmount)}`;
+      } else {
+        discRow.classList.add('hidden');
+      }
+    }
+
+    document.getElementById('back-to-order-btn').addEventListener('click', () => {
+      switchScreen('order');
+    });
+
+    document.getElementById('send-order-api-btn').addEventListener('click', () => {
+      const btn = document.getElementById('send-order-api-btn');
+      const spinner = document.getElementById('send-spinner');
+      const icon = document.getElementById('send-icon');
+      const text = document.getElementById('send-btn-text');
+
+      btn.disabled = true;
+      icon.classList.add('hidden');
+      spinner.classList.remove('hidden');
+      text.textContent = 'Enviando pedido...';
+
+      setTimeout(() => {
+        btn.disabled = false;
+        icon.classList.remove('hidden');
+        spinner.classList.add('hidden');
+        text.textContent = 'Confirmar y Enviar Pedido';
+
+        const orderCode = `#PED-2026-${Math.floor(1000 + Math.random() * 9000)}`;
+        const { total } = calculateOrderTotals();
+
+        document.getElementById('generated-order-id').textContent = orderCode;
+        document.getElementById('success-client-name').textContent = state.selectedClient.name;
+        document.getElementById('success-order-total').textContent = formatMoney(total);
+        document.getElementById('success-modal').classList.remove('hidden');
+      }, 1500);
+    });
+
+    document.getElementById('new-order-btn').addEventListener('click', () => {
+      document.getElementById('success-modal').classList.add('hidden');
+      state.cart = [];
+      clearClient();
+      document.getElementById('order-notes').value = '';
+      renderOrderTable();
+      switchScreen('order');
+      showToast('Listo para nuevo pedido', 'info');
+    });
+
+    window.addEventListener('DOMContentLoaded', () => {
+      lucide.createIcons();
+      renderOrderTable();
+    });
+  </script>
+</body>
+</html>
